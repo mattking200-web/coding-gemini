@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Code & Create! 🚀</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Fredoka One', 'cursive'],
+            body: ['Nunito', 'sans-serif'],
+          },
+          animation: {
+            'float':  'float 3s ease-in-out infinite',
+            'wiggle': 'wiggle 1s ease-in-out infinite',
+            'pop':    'pop 0.35s cubic-bezier(0.34,1.56,0.64,1) forwards',
+            'shake':  'shake 0.4s ease-in-out',
+            'bounce-in': 'bounceIn 0.5s cubic-bezier(0.34,1.56,0.64,1) forwards',
+          },
+          keyframes: {
+            float:  { '0%,100%': { transform: 'translateY(0)' }, '50%': { transform: 'translateY(-12px)' } },
+            wiggle: { '0%,100%': { transform: 'rotate(-4deg)' }, '50%': { transform: 'rotate(4deg)' } },
+            pop:    { '0%': { transform: 'scale(0.7)', opacity: '0' }, '100%': { transform: 'scale(1)', opacity: '1' } },
+            shake:  { '0%,100%': { transform: 'translateX(0)' }, '20%': { transform: 'translateX(-8px)' }, '40%': { transform: 'translateX(8px)' }, '60%': { transform: 'translateX(-5px)' }, '80%': { transform: 'translateX(5px)' } },
+            bounceIn: { '0%': { transform: 'scale(0.5)', opacity: '0' }, '100%': { transform: 'scale(1)', opacity: '1' } },
+          },
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body { font-family: 'Nunito', sans-serif; }
+    h1, h2, h3, .font-display { font-family: 'Fredoka One', cursive; }
+    html { scroll-behavior: smooth; }
+
+    /* ── Hero ── */
+    .hero-bg {
+      background-color: #0F172A;
+      background-image:
+        radial-gradient(circle at 15% 20%, rgba(167,139,250,0.25) 0%, transparent 40%),
+        radial-gradient(circle at 85% 70%, rgba(56,189,248,0.25) 0%, transparent 40%),
+        radial-gradient(circle at 50% 50%, rgba(251,191,36,0.10) 0%, transparent 60%);
+    }
+    .dot-pattern {
+      background-image: radial-gradient(circle, rgba(255,255,255,0.12) 1.5px, transparent 1.5px);
+      background-size: 28px 28px;
+    }
+    .emoji-float { display: inline-block; animation: float 3s ease-in-out infinite; }
+    .blink { animation: blink-anim 1s step-end infinite; }
+    @keyframes blink-anim { 0%,100%{opacity:1} 50%{opacity:0} }
+
+    /* ── Nav ── */
+    .nav-pill { transition: transform 0.15s; }
+    .nav-pill:hover { transform: scale(1.07); }
+
+    /* ── Activity cards ── */
+    .activity-card { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+    .activity-card:hover { transform: translateY(-6px) scale(1.02); box-shadow: 0 16px 32px rgba(0,0,0,0.15); }
+
+    /* ── Grade stripes ── */
+    .grade-stripe::before { content:''; display:block; height:6px; border-radius:9999px; margin-bottom:1.5rem; }
+    .grade1-stripe::before { background: linear-gradient(90deg,#FB7185,#FBBF24); }
+    .grade2-stripe::before { background: linear-gradient(90deg,#38BDF8,#A78BFA); }
+    .grade3-stripe::before { background: linear-gradient(90deg,#34D399,#A3E635); }
+
+    /* ══════════════════════════════════════
+       LESSON MODAL OVERLAY
+    ══════════════════════════════════════ */
+    .lesson-modal {
+      display: none;
+      position: fixed; inset: 0; z-index: 1000;
+      background: rgba(15,23,42,0.85);
+      backdrop-filter: blur(6px);
+      overflow-y: auto;
+      padding: 1.5rem 1rem 3rem;
+    }
+    .lesson-modal.open { display: flex; align-items: flex-start; justify-content: center; }
+    .lesson-panel {
+      width: 100%; max-width: 860px;
+      border-radius: 2rem;
+      overflow: hidden;
+      box-shadow: 0 40px 80px rgba(0,0,0,0.5);
+      animation: bounceIn 0.45s cubic-bezier(0.34,1.56,0.64,1) forwards;
+    }
+
+    /* ══════════════════════════════════════
+       DRAG-AND-DROP STYLES
+    ══════════════════════════════════════ */
+    .drag-item {
+      cursor: grab;
+      user-select: none;
+      transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+      touch-action: none;
+    }
+    .drag-item:active { cursor: grabbing; }
+    .drag-item.dragging {
+      opacity: 0.45;
+      transform: scale(0.95);
+    }
+    .drag-item.floating {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.92;
+      transform: scale(1.08) rotate(3deg);
+      box-shadow: 0 16px 40px rgba(0,0,0,0.35);
+      transition: none;
+    }
+    .drop-zone {
+      transition: background 0.2s, border-color 0.2s, transform 0.15s;
+      min-height: 120px;
+    }
+    .drop-zone.drag-over {
+      transform: scale(1.02);
+    }
+    .drop-zone.correct  { background: #d1fae5 !important; border-color: #10b981 !important; }
+    .drop-zone.wrong    { background: #fee2e2 !important; border-color: #ef4444 !important; }
+    .drop-zone.filled   { background: #eff6ff !important; border-color: #3b82f6 !important; }
+
+    .step-slot {
+      min-height: 56px;
+      transition: background 0.2s, border-color 0.2s, transform 0.15s;
+    }
+    .step-slot.drag-over  { background: #fef3c7; border-color: #f59e0b; transform: scale(1.02); }
+    .step-slot.correct    { background: #d1fae5; border-color: #10b981; }
+    .step-slot.wrong      { background: #fee2e2; border-color: #ef4444; }
+    .step-slot.filled     { background: #eff6ff; border-color: #6366f1; }
+
+    /* ── Progress bar ── */
+    .progress-fill { transition: width 0.6s cubic-bezier(0.34,1.2,0.64,1); }
+
+    /* ── Confetti burst (CSS only) ── */
+    .confetti-wrap { position:relative; overflow:hidden; }
+    @keyframes confetti-fall {
+      0%   { transform: translateY(-20px) rotate(0deg); opacity:1; }
+      100% { transform: translateY(120px) rotate(720deg); opacity:0; }
+    }
+    .confetti-bit {
+      position:absolute; top:0; width:8px; height:8px; border-radius:2px;
+      animation: confetti-fall 1s ease-in forwards;
+    }
+
+    /* ── Tab buttons ── */
+    .tab-btn { transition: background 0.2s, color 0.2s, transform 0.1s; }
+    .tab-btn.active { transform: scale(1.05); }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    /* ── Star rating ── */
+    .star-btn { transition: transform 0.15s; font-size: 2rem; cursor:pointer; background:none; border:none; padding:2px; }
+    .star-btn:hover { transform: scale(1.3); }
+    .star-btn.lit { filter: drop-shadow(0 0 4px #fbbf24); }
+  </style>
+</head>
+
+<body class="bg-slate-50 text-slate-800 overflow-x-hidden">
+
+<!-- ══════════════════════════════════════════════════════
+     NAV
+══════════════════════════════════════════════════════ -->
+<nav class="sticky top-0 z-50 bg-white/90 backdrop-blur-md shadow-sm border-b-4 border-yellow-300">
+  <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between flex-wrap gap-3">
+    <a href="#hero" class="flex items-center gap-2">
+      <span class="text-3xl">🚀</span>
+      <span class="font-display text-2xl text-slate-800">Code &amp; Create!</span>
+    </a>
+    <div class="flex items-center gap-2 flex-wrap">
+      <a href="#grade1" class="nav-pill font-display text-lg px-5 py-2 rounded-full bg-gradient-to-r from-pink-400 to-yellow-400 text-white shadow-md">Grade 1 🌟</a>
+      <a href="#grade2" class="nav-pill font-display text-lg px-5 py-2 rounded-full bg-gradient-to-r from-sky-400 to-violet-400 text-white shadow-md">Grade 2 🎨</a>
+      <a href="#grade3" class="nav-pill font-display text-lg px-5 py-2 rounded-full bg-gradient-to-r from-emerald-400 to-lime-400 text-white shadow-md">Grade 3 💻</a>
+      <a href="#workspace" class="nav-pill font-display text-lg px-5 py-2 rounded-full bg-slate-800 text-yellow-300 shadow-md">Workspace ⚡</a>
+    </div>
+  </div>
+</nav>
+
+
+<!-- ══════════════════════════════════════════════════════
+     HERO
+══════════════════════════════════════════════════════ -->
+<section id="hero" class="hero-bg dot-pattern relative min-h-[90vh] flex items-center justify-center text-center px-6 py-20 overflow-hidden">
+  <div class="absolute top-16 left-8 text-5xl animate-float" style="animation-delay:0s">⭐</div>
+  <div class="absolute top-24 right-10 text-5xl animate-float" style="animation-delay:.6s">🌈</div>
+  <div class="absolute bottom-20 left-16 text-5xl animate-float" style="animation-delay:1.2s">🎮</div>
+  <div class="absolute bottom-16 right-14 text-5xl animate-float" style="animation-delay:.9s">🦄</div>
+  <div class="absolute top-1/2 left-4 text-4xl animate-float" style="animation-delay:1.5s">🔭</div>
+  <div class="absolute top-1/3 right-4 text-4xl animate-float" style="animation-delay:.3s">🎯</div>
+  <div class="relative z-10 max-w-3xl mx-auto">
+    <div class="inline-flex items-center gap-2 bg-yellow-400 text-slate-900 font-display text-lg px-6 py-2 rounded-full shadow-lg mb-6">
+      🏫 Welcome, Young Coders!
+    </div>
+    <h1 class="font-display text-6xl sm:text-7xl md:text-8xl text-white leading-none mb-6 drop-shadow-2xl">
+      Code &amp; <span class="text-yellow-300">Create!</span>
+      <span class="emoji-float inline-block ml-2" style="animation-delay:.5s">🚀</span>
+    </h1>
+    <p class="text-xl sm:text-2xl text-slate-200 leading-relaxed mb-4 max-w-xl mx-auto">
+      Learn to <span class="text-sky-300 font-extrabold">think</span>,
+      <span class="text-lime-300 font-extrabold" style="color:#a3e635">create</span>, and
+      <span class="font-extrabold" style="color:#fb7185">code</span> — one adventure at a time!
+    </p>
+    <p class="text-lg text-slate-300 mb-10 max-w-lg mx-auto">
+      Pick your grade below and start your coding adventure. Every activity is a step toward becoming a <strong class="text-yellow-300">Super Coder!</strong> ✨
+    </p>
+    <div class="flex flex-wrap justify-center gap-4">
+      <a href="#grade1" class="font-display text-xl px-8 py-4 rounded-2xl bg-gradient-to-r from-pink-500 to-yellow-400 text-white shadow-xl hover:scale-105 transition-transform">I'm in Grade 1! 🌟</a>
+      <a href="#grade2" class="font-display text-xl px-8 py-4 rounded-2xl bg-gradient-to-r from-sky-500 to-violet-500 text-white shadow-xl hover:scale-105 transition-transform">I'm in Grade 2! 🎨</a>
+      <a href="#grade3" class="font-display text-xl px-8 py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-lime-400 text-white shadow-xl hover:scale-105 transition-transform">I'm in Grade 3! 💻</a>
+    </div>
+  </div>
+  <div class="absolute bottom-0 left-0 right-0 overflow-hidden leading-none">
+    <svg viewBox="0 0 1440 80" xmlns="http://www.w3.org/2000/svg" class="w-full h-16 fill-slate-50">
+      <path d="M0,40 C360,80 1080,0 1440,40 L1440,80 L0,80 Z"/>
+    </svg>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════════
+     STATS STRIP
+══════════════════════════════════════════════════════ -->
+<section class="bg-slate-50 py-10 px-4">
+  <div class="max-w-5xl mx-auto grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
+    <div class="bg-pink-100 rounded-3xl p-5 shadow-sm"><div class="text-4xl mb-1">🎯</div><div class="font-display text-3xl text-pink-600">3</div><div class="text-sm text-pink-500 font-bold">Grade Levels</div></div>
+    <div class="bg-sky-100 rounded-3xl p-5 shadow-sm"><div class="text-4xl mb-1">🧩</div><div class="font-display text-3xl text-sky-600">12+</div><div class="text-sm text-sky-500 font-bold">Fun Activities</div></div>
+    <div class="bg-yellow-100 rounded-3xl p-5 shadow-sm"><div class="text-4xl mb-1">⭐</div><div class="font-display text-3xl text-yellow-600">100%</div><div class="text-sm text-yellow-500 font-bold">Kid-Friendly</div></div>
+    <div class="bg-emerald-100 rounded-3xl p-5 shadow-sm"><div class="text-4xl mb-1">🚀</div><div class="font-display text-3xl text-emerald-600">∞</div><div class="text-sm text-emerald-500 font-bold">Possibilities!</div></div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════════
+     GRADE 1
+══════════════════════════════════════════════════════ -->
+<section id="grade1" class="py-16 px-4 bg-gradient-to-br from-rose-50 to-yellow-50">
+  <div class="max-w-6xl mx-auto">
+    <div class="grade-stripe grade1-stripe text-center mb-10">
+      <div class="inline-flex items-center gap-3 bg-white rounded-3xl shadow-lg px-8 py-4 mb-4">
+        <span class="text-5xl">🌟</span>
+        <div class="text-left">
+          <div class="font-display text-4xl text-rose-500">Grade 1</div>
+          <div class="text-slate-500 font-bold text-sm">Ages 6–7 · Beginner Explorers</div>
+        </div>
+      </div>
+      <p class="text-xl text-slate-600 max-w-xl mx-auto">Start your coding journey! Use <strong>pictures</strong>, <strong>blocks</strong>, and <strong>colours</strong> to learn how computers think. 🐣</p>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+
+      <!-- A2.1 G1 -->
+      <div class="activity-card bg-white rounded-3xl shadow-md overflow-hidden border-4 border-rose-200">
+        <div class="bg-gradient-to-br from-rose-400 to-yellow-300 p-6 text-center">
+          <span class="text-6xl block mb-2">🥪</span>
+          <h3 class="font-display text-2xl text-white">Make a Sandwich!</h3>
+          <span class="inline-block bg-white/30 text-white text-xs font-bold px-3 py-1 rounded-full mt-2">A2.1 · Decomposition</span>
+        </div>
+        <div class="p-5">
+          <p class="text-slate-600 text-base mb-4">Big jobs are easier when we break them into <strong>small steps</strong>. Drag the steps to make a yummy sandwich in the right order!</p>
+          <div class="flex items-center gap-2 mb-4">
+            <span class="bg-rose-100 text-rose-600 text-xs font-bold px-3 py-1 rounded-full">Drag &amp; Drop</span>
+            <span class="bg-yellow-100 text-yellow-600 text-xs font-bold px-3 py-1 rounded-full">5 mins</span>
+          </div>
+          <button onclick="openLesson('g1-decomp')" class="w-full font-display text-lg bg-gradient-to-r from-rose-400 to-yellow-400 text-white rounded-2xl py-3 hover:scale-105 transition-transform shadow">
+            Start Activity 🥪
+          </button>
+        </div>
+      </div>
+
+      <!-- A2.2 G1 -->
+      <div class="activity-card bg-white rounded-3xl shadow-md overflow-hidden border-4 border-orange-200">
+        <div class="bg-gradient-to-br from-orange-400 to-pink-300 p-6 text-center">
+          <span class="text-6xl block mb-2">📱</span>
+          <h3 class="font-display text-2xl text-white">Tech Helps Us!</h3>
+          <span class="inline-block bg-white/30 text-white text-xs font-bold px-3 py-1 rounded-full mt-2">A2.2 · Tech Impacts</span>
+        </div>
+        <div class="p-5">
+          <p class="text-slate-600 text-base mb-4">Technology is all around us! Drag each gadget to show whether it <strong>helps</strong> us or is just for <strong>fun</strong>.</p>
+          <div class="flex items-center gap-2 mb-4">
+            <span class="bg-orange-100 text-orange-600 text-xs font-bold px-3 py-1 rounded-full">Drag &amp; Drop</span>
+            <span class="bg-pink-100 text-pink-600 text-xs font-bold px-3 py-1 rounded-full">5 mins</span>
+          </div>
+          <button onclick="openLesson('g1-impact')" class="w-full font-display text-lg bg-gradient-to-r from-orange-400 to-pink-400 text-white rounded-2xl py-3 hover:scale-105 transition-transform shadow">
+            Start Activity 📱
+          </button>
+        </div>
+      </div>
+
+      <!-- Bonus G1 -->
+      <div class="activity-card bg-white rounded-3xl shadow-md overflow-hidden border-4 border-yellow-200">
+        <div class="bg-gradient-to-br from-yellow-400 to-rose-300 p-6 text-center">
+          <span class="text-6xl block mb-2">🔢</span>
+          <h3 class="font-display text-2xl text-white">Pattern Party!</h3>
+        </div>
+        <div class="p-5">
+          <p class="text-slate-600 text-base mb-4">Spot the pattern and predict what comes next! Patterns are the secret superpower of all programmers. 🕵️</p>
+          <div class="flex items-center gap-2 mb-4">
+            <span class="bg-yellow-100 text-yellow-600 text-xs font-bold px-3 py-1 rounded-full">Puzzle</span>
+            <span class="bg-rose-100 text-rose-600 text-xs font-bold px-3 py-1 rounded-full">Coming Soon</span>
+          </div>
+          <button disabled class="w-full font-display text-lg bg-slate-200 text-slate-400 rounded-2xl py-3 cursor-not-allowed">Coming Soon 🔒</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════════
+     GRADE 2
+══════════════════════════════════════════════════════ -->
+<section id="grade2" class="py-16 px-4 bg-gradient-to-br from-sky-50 to-violet-50">
+  <div class="max-w-6xl mx-auto">
+    <div class="grade-stripe grade2-stripe text-center mb-10">
+      <div class="inline-flex items-center gap-3 bg-white rounded-3xl shadow-lg px-8 py-4 mb-4">
+        <span class="text-5xl">🎨</span>
+        <div class="text-left">
+          <div class="font-display text-4xl text-sky-500">Grade 2</div>
+          <div class="text-slate-500 font-bold text-sm">Ages 7–8 · Block Builders</div>
+        </div>
+      </div>
+      <p class="text-xl text-slate-600 max-w-xl mx-auto">Build with <strong>code blocks</strong>! Make things move, change, and come alive. You're a real programmer! 🏗️</p>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+
+      <!-- A2.1 G2 -->
+      <div class="activity-card bg-white rounded-3xl shadow-md overflow-hidden border-4 border-sky-200">
+        <div class="bg-gradient-to-br from-sky-400 to-blue-500 p-6 text-center">
+          <span class="text-6xl block mb-2">🌱</span>
+          <h3 class="font-display text-2xl text-white">Plant a Garden!</h3>
+          <span class="inline-block bg-white/30 text-white text-xs font-bold px-3 py-1 rounded-full mt-2">A2.1 · Decomposition</span>
+        </div>
+        <div class="p-5">
+          <p class="text-slate-600 text-base mb-4">Growing a plant takes many steps. <strong>Decompose</strong> the big task by sorting each step into the right part of the plan!</p>
+          <div class="flex items-center gap-2 mb-4">
+            <span class="bg-sky-100 text-sky-600 text-xs font-bold px-3 py-1 rounded-full">Drag &amp; Drop</span>
+            <span class="bg-blue-100 text-blue-600 text-xs font-bold px-3 py-1 rounded-full">15 mins</span>
+          </div>
+          <button onclick="openLesson('g2-decomp')" class="w-full font-display text-lg bg-gradient-to-r from-sky-400 to-blue-500 text-white rounded-2xl py-3 hover:scale-105 transition-transform shadow">
+            Start Activity 🌱
+          </button>
+        </div>
+      </div>
+
+      <!-- A2.2 G2 -->
+      <div class="activity-card bg-white rounded-3xl shadow-md overflow-hidden border-4 border-violet-200">
+        <div class="bg-gradient-to-br from-violet-400 to-sky-400 p-6 text-center">
+          <span class="text-6xl block mb-2">⚖️</span>
+          <h3 class="font-display text-2xl text-white">Good or Not Good?</h3>
+          <span class="inline-block bg-white/30 text-white text-xs font-bold px-3 py-1 rounded-full mt-2">A2.2 · Tech Impacts</span>
+        </div>
+        <div class="p-5">
+          <p class="text-slate-600 text-base mb-4">Technology can have <strong>positive</strong> and <strong>negative</strong> effects. Sort each example onto the right side of the scale!</p>
+          <div class="flex items-center gap-2 mb-4">
+            <span class="bg-violet-100 text-violet-600 text-xs font-bold px-3 py-1 rounded-full">Drag &amp; Drop</span>
+            <span class="bg-sky-100 text-sky-600 text-xs font-bold px-3 py-1 rounded-full">15 mins</span>
+          </div>
+          <button onclick="openLesson('g2-impact')" class="w-full font-display text-lg bg-gradient-to-r from-violet-400 to-sky-400 text-white rounded-2xl py-3 hover:scale-105 transition-transform shadow">
+            Start Activity ⚖️
+          </button>
+        </div>
+      </div>
+
+      <!-- Bonus G2 -->
+      <div class="activity-card bg-white rounded-3xl shadow-md overflow-hidden border-4 border-indigo-200">
+        <div class="bg-gradient-to-br from-indigo-400 to-violet-500 p-6 text-center">
+          <span class="text-6xl block mb-2">🗺️</span>
+          <h3 class="font-display text-2xl text-white">Maze Solver!</h3>
+        </div>
+        <div class="p-5">
+          <p class="text-slate-600 text-base mb-4">Write instructions to guide your character through a maze. Debug your code when things go wrong — just like real coders! 🐛</p>
+          <div class="flex items-center gap-2 mb-4">
+            <span class="bg-indigo-100 text-indigo-600 text-xs font-bold px-3 py-1 rounded-full">Debugging</span>
+            <span class="bg-violet-100 text-violet-600 text-xs font-bold px-3 py-1 rounded-full">Coming Soon</span>
+          </div>
+          <button disabled class="w-full font-display text-lg bg-slate-200 text-slate-400 rounded-2xl py-3 cursor-not-allowed">Coming Soon 🔒</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════════
+     GRADE 3
+══════════════════════════════════════════════════════ -->
+<section id="grade3" class="py-16 px-4 bg-gradient-to-br from-emerald-50 to-lime-50">
+  <div class="max-w-6xl mx-auto">
+    <div class="grade-stripe grade3-stripe text-center mb-10">
+      <div class="inline-flex items-center gap-3 bg-white rounded-3xl shadow-lg px-8 py-4 mb-4">
+        <span class="text-5xl">💻</span>
+        <div class="text-left">
+          <div class="font-display text-4xl text-emerald-600">Grade 3</div>
+          <div class="text-slate-500 font-bold text-sm">Ages 8–9 · Junior Coders</div>
+        </div>
+      </div>
+      <p class="text-xl text-slate-600 max-w-xl mx-auto">Write <strong>real code</strong>! Dive into HTML, simple Python, and your first websites. The world is your screen! 🌍</p>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+
+      <!-- A2.1 G3 -->
+      <div class="activity-card bg-white rounded-3xl shadow-md overflow-hidden border-4 border-emerald-200">
+        <div class="bg-gradient-to-br from-emerald-500 to-teal-400 p-6 text-center">
+          <span class="text-6xl block mb-2">🎂</span>
+          <h3 class="font-display text-2xl text-white">Plan a Party!</h3>
+          <span class="inline-block bg-white/30 text-white text-xs font-bold px-3 py-1 rounded-full mt-2">A2.1 · Decomposition</span>
+        </div>
+        <div class="p-5">
+          <p class="text-slate-600 text-base mb-4">A party has many jobs! <strong>Break down</strong> the big task into sub-tasks, then sort each step into the correct category.</p>
+          <div class="flex items-center gap-2 mb-4">
+            <span class="bg-emerald-100 text-emerald-600 text-xs font-bold px-3 py-1 rounded-full">Drag &amp; Drop</span>
+            <span class="bg-teal-100 text-teal-600 text-xs font-bold px-3 py-1 rounded-full">20 mins</span>
+          </div>
+          <button onclick="openLesson('g3-decomp')" class="w-full font-display text-lg bg-gradient-to-r from-emerald-500 to-teal-400 text-white rounded-2xl py-3 hover:scale-105 transition-transform shadow">
+            Start Activity 🎂
+          </button>
+        </div>
+      </div>
+
+      <!-- A2.2 G3 -->
+      <div class="activity-card bg-white rounded-3xl shadow-md overflow-hidden border-4 border-lime-200">
+        <div class="bg-gradient-to-br from-lime-500 to-emerald-400 p-6 text-center">
+          <span class="text-6xl block mb-2">🌍</span>
+          <h3 class="font-display text-2xl text-white">Tech &amp; Our World</h3>
+          <span class="inline-block bg-white/30 text-white text-xs font-bold px-3 py-1 rounded-full mt-2">A2.2 · Tech Impacts</span>
+        </div>
+        <div class="p-5">
+          <p class="text-slate-600 text-base mb-4">Technology changes how we <strong>live, learn, and connect</strong>. Drag each scenario to show its impact on people and the planet.</p>
+          <div class="flex items-center gap-2 mb-4">
+            <span class="bg-lime-100 text-lime-600 text-xs font-bold px-3 py-1 rounded-full">Drag &amp; Drop</span>
+            <span class="bg-emerald-100 text-emerald-600 text-xs font-bold px-3 py-1 rounded-full">20 mins</span>
+          </div>
+          <button onclick="openLesson('g3-impact')" class="w-full font-display text-lg bg-gradient-to-r from-lime-500 to-emerald-400 text-white rounded-2xl py-3 hover:scale-105 transition-transform shadow">
+            Start Activity 🌍
+          </button>
+        </div>
+      </div>
+
+      <!-- Bonus G3 -->
+      <div class="activity-card bg-white rounded-3xl shadow-md overflow-hidden border-4 border-green-200">
+        <div class="bg-gradient-to-br from-green-500 to-lime-400 p-6 text-center">
+          <span class="text-6xl block mb-2">🎮</span>
+          <h3 class="font-display text-2xl text-white">Build a Mini Game!</h3>
+        </div>
+        <div class="p-5">
+          <p class="text-slate-600 text-base mb-4">Use code blocks AND text code to build a guessing game. Share it and see if your friends can beat it! 🏆</p>
+          <div class="flex items-center gap-2 mb-4">
+            <span class="bg-green-100 text-green-600 text-xs font-bold px-3 py-1 rounded-full">Game Dev</span>
+            <span class="bg-lime-100 text-lime-600 text-xs font-bold px-3 py-1 rounded-full">Coming Soon</span>
+          </div>
+          <button disabled class="w-full font-display text-lg bg-slate-200 text-slate-400 rounded-2xl py-3 cursor-not-allowed">Coming Soon 🔒</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════════
+     WORKSPACE
+══════════════════════════════════════════════════════ -->
+<section id="workspace" class="py-16 px-4 bg-slate-900">
+  <div class="max-w-5xl mx-auto">
+    <div class="text-center mb-10">
+      <span class="inline-block bg-yellow-400 text-slate-900 font-display text-lg px-6 py-2 rounded-full mb-4 shadow-lg">⚡ Coming Soon!</span>
+      <h2 class="font-display text-4xl sm:text-5xl text-white mb-3">Live Code Workspace</h2>
+      <p class="text-slate-300 text-lg max-w-xl mx-auto">Write and run real code right in your browser. Watch your ideas come alive instantly! 🌟</p>
+    </div>
+    <div class="rounded-3xl overflow-hidden border-4 border-slate-700 shadow-2xl">
+      <div class="bg-slate-800 px-5 py-3 flex items-center justify-between border-b border-slate-700">
+        <div class="flex items-center gap-2">
+          <span class="w-3.5 h-3.5 rounded-full bg-rose-400 inline-block"></span>
+          <span class="w-3.5 h-3.5 rounded-full bg-yellow-400 inline-block"></span>
+          <span class="w-3.5 h-3.5 rounded-full bg-emerald-400 inline-block"></span>
+        </div>
+        <span class="font-display text-slate-300 text-lg">my_first_program.py</span>
+        <div class="flex gap-2">
+          <button class="bg-emerald-500 hover:bg-emerald-400 text-white font-display text-sm px-4 py-1.5 rounded-xl transition-colors">▶ Run Code</button>
+          <button class="bg-slate-700 hover:bg-slate-600 text-slate-200 text-sm px-4 py-1.5 rounded-xl transition-colors">💾 Save</button>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2">
+        <div class="bg-slate-900 p-6 min-h-[260px] border-r border-slate-700">
+          <p class="text-slate-500 text-xs uppercase tracking-widest mb-3">✏️ Your Code</p>
+          <div class="font-mono text-sm leading-7">
+            <div><span class="text-violet-400"># My first Python program!</span></div>
+            <div><span class="text-sky-400">name</span> <span class="text-white">=</span> <span class="text-yellow-300">"Super Coder"</span></div>
+            <div><span class="text-emerald-400">print</span><span class="text-white">(</span><span class="text-yellow-300">"Hello, "</span> <span class="text-white">+</span> <span class="text-sky-400">name</span> <span class="text-white">+</span> <span class="text-yellow-300">"!"</span><span class="text-white">)</span></div>
+            <div><span class="text-emerald-400">print</span><span class="text-white">(</span><span class="text-yellow-300">"You are awesome! 🚀"</span><span class="text-white">)</span></div>
+            <div class="mt-1"><span class="blink text-yellow-300">▌</span></div>
+          </div>
+        </div>
+        <div class="bg-slate-950 p-6 min-h-[260px]">
+          <p class="text-slate-500 text-xs uppercase tracking-widest mb-3">📺 Output</p>
+          <div class="font-mono text-sm leading-7 text-emerald-400">
+            <div>Hello, Super Coder!</div>
+            <div>You are awesome! 🚀</div>
+            <div class="mt-3 text-slate-500 text-xs">✅ Program finished in 0.01s</div>
+          </div>
+        </div>
+      </div>
+      <div class="bg-slate-800 px-5 py-3 flex items-center gap-3 border-t border-slate-700 flex-wrap">
+        <span class="bg-sky-900 text-sky-300 text-xs font-bold px-3 py-1 rounded-full">🐍 Python 3</span>
+        <span class="bg-violet-900 text-violet-300 text-xs font-bold px-3 py-1 rounded-full">🌐 HTML</span>
+        <span class="bg-yellow-900 text-yellow-300 text-xs font-bold px-3 py-1 rounded-full">🟨 JavaScript</span>
+        <span class="ml-auto text-slate-400 text-sm">🔒 Safe &amp; Sandboxed for Kids</span>
+      </div>
+    </div>
+    <div class="mt-8 bg-yellow-400/10 border-2 border-yellow-400/30 rounded-2xl p-5 text-center">
+      <p class="text-yellow-300 text-lg">🛠️ <strong>Teachers &amp; Parents:</strong> The interactive workspace is being built! Students will write and run real code here without leaving the page.</p>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════════
+     BADGES
+══════════════════════════════════════════════════════ -->
+<section class="py-16 px-4 bg-white">
+  <div class="max-w-5xl mx-auto text-center">
+    <h2 class="font-display text-4xl text-slate-800 mb-2">Earn Badges! 🏆</h2>
+    <p class="text-slate-500 text-lg mb-10">Complete activities to unlock cool badges and level up your Coder Rank!</p>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-5">
+      <div class="bg-gradient-to-br from-yellow-50 to-orange-50 border-2 border-yellow-200 rounded-3xl p-5 shadow-sm hover:scale-105 transition-transform"><div class="text-5xl mb-2">🌱</div><div class="font-display text-slate-700 text-lg">Sprout</div><div class="text-slate-400 text-xs mt-1">Complete 1 activity</div></div>
+      <div class="bg-gradient-to-br from-sky-50 to-blue-50 border-2 border-sky-200 rounded-3xl p-5 shadow-sm hover:scale-105 transition-transform"><div class="text-5xl mb-2">⚡</div><div class="font-display text-slate-700 text-lg">Spark</div><div class="text-slate-400 text-xs mt-1">Complete 3 activities</div></div>
+      <div class="bg-gradient-to-br from-violet-50 to-pink-50 border-2 border-violet-200 rounded-3xl p-5 shadow-sm hover:scale-105 transition-transform"><div class="text-5xl mb-2">🌟</div><div class="font-display text-slate-700 text-lg">Star Coder</div><div class="text-slate-400 text-xs mt-1">Complete all Grade activities</div></div>
+      <div class="bg-gradient-to-br from-emerald-50 to-lime-50 border-2 border-emerald-200 rounded-3xl p-5 shadow-sm hover:scale-105 transition-transform"><div class="text-5xl mb-2">🚀</div><div class="font-display text-slate-700 text-lg">Rocket Dev</div><div class="text-slate-400 text-xs mt-1">Master all 3 Grades!</div></div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════════
+     FOOTER
+══════════════════════════════════════════════════════ -->
+<footer class="bg-slate-900 text-white py-12 px-4">
+  <div class="max-w-5xl mx-auto text-center">
+    <div class="text-5xl mb-4 animate-float inline-block">🚀</div>
+    <h3 class="font-display text-3xl text-yellow-300 mb-2">Code &amp; Create!</h3>
+    <p class="text-slate-400 mb-6 max-w-md mx-auto">Inspiring the next generation of builders, thinkers, and creators — one line of code at a time.</p>
+    <div class="flex justify-center gap-4 flex-wrap mb-8">
+      <a href="#grade1" class="text-slate-400 hover:text-pink-400 transition-colors text-sm">Grade 1 🌟</a>
+      <span class="text-slate-700">·</span>
+      <a href="#grade2" class="text-slate-400 hover:text-sky-400 transition-colors text-sm">Grade 2 🎨</a>
+      <span class="text-slate-700">·</span>
+      <a href="#grade3" class="text-slate-400 hover:text-emerald-400 transition-colors text-sm">Grade 3 💻</a>
+      <span class="text-slate-700">·</span>
+      <a href="#workspace" class="text-slate-400 hover:text-yellow-400 transition-colors text-sm">Workspace ⚡</a>
+    </div>
+    <p class="text-slate-600 text-xs">Made with ❤️ for young learners everywhere · Code &amp; Create! © 2025</p>
+  </div>
+</footer>
+
+
+<!-- ══════════════════════════════════════════════════════════════════════
+     ██  LESSON MODALS  ██
+══════════════════════════════════════════════════════════════════════ -->
+
+<!-- ─────────────────────────────────────
+     G1 · A2.1 · Make a Sandwich
+───────────────────────────────────── -->
+<div id="modal-g1-decomp" class="lesson-modal" role="dialog" aria-modal="true" aria-label="Make a Sandwich lesson">
+  <div class="lesson-panel bg-white mt-8">
+    <!-- Header -->
+    <div class="bg-gradient-to-r from-rose-400 to-yellow-400 px-6 py-5 flex items-center justify-between">
+      <div>
+        <div class="text-white/80 text-sm font-bold uppercase tracking-widest">Grade 1 · A2.1 Decomposition</div>
+        <h2 class="font-display text-3xl text-white">🥪 Make a Sandwich!</h2>
+      </div>
+      <button onclick="closeLesson('g1-decomp')" class="text-white text-3xl leading-none hover:scale-110 transition-transform" aria-label="Close">✕</button>
+    </div>
+
+    <!-- Progress -->
+    <div class="bg-rose-50 px-6 py-3 border-b border-rose-100">
+      <div class="flex items-center justify-between mb-1">
+        <span class="text-rose-600 text-sm font-bold">Your Progress</span>
+        <span id="g1d-score-label" class="text-rose-600 text-sm font-bold">0 / 5 correct</span>
+      </div>
+      <div class="bg-rose-100 rounded-full h-4 overflow-hidden">
+        <div id="g1d-progress" class="progress-fill bg-gradient-to-r from-rose-400 to-yellow-400 h-4 rounded-full" style="width:0%"></div>
+      </div>
+    </div>
+
+    <!-- Body -->
+    <div class="p-6">
+      <p class="text-slate-600 text-lg mb-2">🧠 <strong>Big idea:</strong> When a task is too big, we break it into <strong>small steps</strong>. That's called <strong>decomposition!</strong></p>
+      <p class="text-slate-500 mb-6">Drag each step card into the correct numbered slot to build the sandwich in order. 👇</p>
+
+      <!-- Step slots -->
+      <div class="grid grid-cols-1 sm:grid-cols-5 gap-3 mb-6" id="g1d-slots">
+        <div class="step-slot border-4 border-dashed border-rose-200 rounded-2xl p-3 text-center" data-slot="1" data-answer="g1d-b">
+          <div class="text-rose-300 font-display text-2xl mb-1">1st</div>
+          <div class="text-slate-300 text-sm">Drop here</div>
+        </div>
+        <div class="step-slot border-4 border-dashed border-rose-200 rounded-2xl p-3 text-center" data-slot="2" data-answer="g1d-e">
+          <div class="text-rose-300 font-display text-2xl mb-1">2nd</div>
+          <div class="text-slate-300 text-sm">Drop here</div>
+        </div>
+        <div class="step-slot border-4 border-dashed border-rose-200 rounded-2xl p-3 text-center" data-slot="3" data-answer="g1d-c">
+          <div class="text-rose-300 font-display text-2xl mb-1">3rd</div>
+          <div class="text-slate-300 text-sm">Drop here</div>
+        </div>
+        <div class="step-slot border-4 border-dashed border-rose-200 rounded-2xl p-3 text-center" data-slot="4" data-answer="g1d-d">
+          <div class="text-rose-300 font-display text-2xl mb-1">4th</div>
+          <div class="text-slate-300 text-sm">Drop here</div>
+        </div>
+        <div class="step-slot border-4 border-dashed border-rose-200 rounded-2xl p-3 text-center" data-slot="5" data-answer="g1d-a">
+          <div class="text-rose-300 font-display text-2xl mb-1">5th</div>
+          <div class="text-slate-300 text-sm">Drop here</div>
+        </div>
+      </div>
+
+      <!-- Draggable cards -->
+      <p class="text-slate-500 text-sm font-bold uppercase tracking-widest mb-3">Drag these steps 👇</p>
+      <div id="g1d-bank" class="flex flex-wrap gap-3 min-h-[64px] bg-rose-50 rounded-2xl p-4 border-2 border-rose-100">
+        <div class="drag-item bg-white border-4 border-rose-300 rounded-2xl px-4 py-3 shadow-md text-center" data-id="g1d-a">
+          <div class="text-3xl mb-1">🧈</div>
+          <div class="font-bold text-slate-700 text-sm">Spread it smooth</div>
+        </div>
+        <div class="drag-item bg-white border-4 border-rose-300 rounded-2xl px-4 py-3 shadow-md text-center" data-id="g1d-b">
+          <div class="text-3xl mb-1">🍞</div>
+          <div class="font-bold text-slate-700 text-sm">Get the bread</div>
+        </div>
+        <div class="drag-item bg-white border-4 border-rose-300 rounded-2xl px-4 py-3 shadow-md text-center" data-id="g1d-c">
+          <div class="text-3xl mb-1">🔓</div>
+          <div class="font-bold text-slate-700 text-sm">Open the jar</div>
+        </div>
+        <div class="drag-item bg-white border-4 border-rose-300 rounded-2xl px-4 py-3 shadow-md text-center" data-id="g1d-d">
+          <div class="text-3xl mb-1">🥜</div>
+          <div class="font-bold text-slate-700 text-sm">Add peanut butter</div>
+        </div>
+        <div class="drag-item bg-white border-4 border-rose-300 rounded-2xl px-4 py-3 shadow-md text-center" data-id="g1d-e">
+          <div class="text-3xl mb-1">🍽️</div>
+          <div class="font-bold text-slate-700 text-sm">Place on a plate</div>
+        </div>
+      </div>
+
+      <!-- Feedback -->
+      <div id="g1d-feedback" class="mt-5 hidden rounded-2xl p-4 text-center text-lg font-bold"></div>
+
+      <!-- Buttons -->
+      <div class="flex gap-3 mt-5 flex-wrap">
+        <button onclick="checkLesson('g1-decomp')" class="flex-1 font-display text-xl bg-gradient-to-r from-rose-400 to-yellow-400 text-white rounded-2xl py-3 hover:scale-105 transition-transform shadow">
+          ✅ Check My Answers!
+        </button>
+        <button onclick="resetLesson('g1-decomp')" class="font-display text-xl bg-slate-200 text-slate-600 rounded-2xl px-6 py-3 hover:bg-slate-300 transition-colors">
+          🔄 Try Again
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ─────────────────────────────────────
+     G1 · A2.2 · Tech Helps Us
+───────────────────────────────────── -->
+<div id="modal-g1-impact" class="lesson-modal" role="dialog" aria-modal="true" aria-label="Tech Helps Us lesson">
+  <div class="lesson-panel bg-white mt-8">
+    <div class="bg-gradient-to-r from-orange-400 to-pink-400 px-6 py-5 flex items-center justify-between">
+      <div>
+        <div class="text-white/80 text-sm font-bold uppercase tracking-widest">Grade 1 · A2.2 Technology Impacts</div>
+        <h2 class="font-display text-3xl text-white">📱 Tech Helps Us!</h2>
+      </div>
+      <button onclick="closeLesson('g1-impact')" class="text-white text-3xl leading-none hover:scale-110 transition-transform" aria-label="Close">✕</button>
+    </div>
+    <div class="bg-orange-50 px-6 py-3 border-b border-orange-100">
+      <div class="flex items-center justify-between mb-1">
+        <span class="text-orange-600 text-sm font-bold">Your Progress</span>
+        <span id="g1i-score-label" class="text-orange-600 text-sm font-bold">0 / 6 sorted</span>
+      </div>
+      <div class="bg-orange-100 rounded-full h-4 overflow-hidden">
+        <div id="g1i-progress" class="progress-fill bg-gradient-to-r from-orange-400 to-pink-400 h-4 rounded-full" style="width:0%"></div>
+      </div>
+    </div>
+    <div class="p-6">
+      <p class="text-slate-600 text-lg mb-2">🧠 <strong>Big idea:</strong> Technology can <strong>help</strong> us do important jobs, or be something we do just for <strong>fun</strong>. Both are okay!</p>
+      <p class="text-slate-500 mb-6">Drag each gadget into the right basket. 👇</p>
+
+      <!-- Drop zones -->
+      <div class="grid grid-cols-2 gap-4 mb-6">
+        <div class="drop-zone rounded-2xl border-4 border-dashed border-green-300 bg-green-50 p-4 min-h-[140px]" data-zone="g1i-helps" id="g1i-zone-helps">
+          <div class="text-center mb-2 pointer-events-none">
+            <span class="text-4xl">🩺</span>
+            <div class="font-display text-xl text-green-600">Helps Us!</div>
+            <div class="text-green-500 text-xs font-bold">work, health, learning</div>
+          </div>
+          <div class="flex flex-wrap gap-2 min-h-[50px]" id="g1i-slot-helps"></div>
+        </div>
+        <div class="drop-zone rounded-2xl border-4 border-dashed border-sky-300 bg-sky-50 p-4 min-h-[140px]" data-zone="g1i-fun" id="g1i-zone-fun">
+          <div class="text-center mb-2 pointer-events-none">
+            <span class="text-4xl">🎮</span>
+            <div class="font-display text-xl text-sky-600">Just for Fun!</div>
+            <div class="text-sky-500 text-xs font-bold">games, entertainment</div>
+          </div>
+          <div class="flex flex-wrap gap-2 min-h-[50px]" id="g1i-slot-fun"></div>
+        </div>
+      </div>
+
+      <!-- Bank -->
+      <p class="text-slate-500 text-sm font-bold uppercase tracking-widest mb-3">Drag these 👇</p>
+      <div id="g1i-bank" class="flex flex-wrap gap-3 bg-orange-50 rounded-2xl p-4 border-2 border-orange-100 min-h-[64px]">
+        <div class="drag-item bg-white rounded-2xl px-4 py-3 shadow-md text-center border-4 border-orange-200" data-id="g1i-1" data-answer="g1i-helps">
+          <div class="text-3xl pointer-events-none">🩺</div><div class="font-bold text-sm text-slate-700 mt-1 pointer-events-none">Doctor's tablet</div>
+        </div>
+        <div class="drag-item bg-white rounded-2xl px-4 py-3 shadow-md text-center border-4 border-orange-200" data-id="g1i-2" data-answer="g1i-fun">
+          <div class="text-3xl pointer-events-none">🕹️</div><div class="font-bold text-sm text-slate-700 mt-1 pointer-events-none">Video game</div>
+        </div>
+        <div class="drag-item bg-white rounded-2xl px-4 py-3 shadow-md text-center border-4 border-orange-200" data-id="g1i-3" data-answer="g1i-helps">
+          <div class="text-3xl pointer-events-none">📞</div><div class="font-bold text-sm text-slate-700 mt-1 pointer-events-none">Phone call home</div>
+        </div>
+        <div class="drag-item bg-white rounded-2xl px-4 py-3 shadow-md text-center border-4 border-orange-200" data-id="g1i-4" data-answer="g1i-fun">
+          <div class="text-3xl pointer-events-none">📺</div><div class="font-bold text-sm text-slate-700 mt-1 pointer-events-none">Watch cartoons</div>
+        </div>
+        <div class="drag-item bg-white rounded-2xl px-4 py-3 shadow-md text-center border-4 border-orange-200" data-id="g1i-5" data-answer="g1i-helps">
+          <div class="text-3xl pointer-events-none">🚒</div><div class="font-bold text-sm text-slate-700 mt-1 pointer-events-none">Fire truck radio</div>
+        </div>
+        <div class="drag-item bg-white rounded-2xl px-4 py-3 shadow-md text-center border-4 border-orange-200" data-id="g1i-6" data-answer="g1i-fun">
+          <div class="text-3xl pointer-events-none">🎵</div><div class="font-bold text-sm text-slate-700 mt-1 pointer-events-none">Music player</div>
+        </div>
+      </div>
+
+      <div id="g1i-feedback" class="mt-5 hidden rounded-2xl p-4 text-center text-lg font-bold"></div>
+      <div class="flex gap-3 mt-5 flex-wrap">
+        <button onclick="checkLesson('g1-impact')" class="flex-1 font-display text-xl bg-gradient-to-r from-orange-400 to-pink-400 text-white rounded-2xl py-3 hover:scale-105 transition-transform shadow">✅ Check My Answers!</button>
+        <button onclick="resetLesson('g1-impact')" class="font-display text-xl bg-slate-200 text-slate-600 rounded-2xl px-6 py-3 hover:bg-slate-300 transition-colors">🔄 Try Again</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ─────────────────────────────────────
+     G2 · A2.1 · Plant a Garden
+───────────────────────────────────── -->
+<div id="modal-g2-decomp" class="lesson-modal" role="dialog" aria-modal="true" aria-label="Plant a Garden lesson">
+  <div class="lesson-panel bg-white mt-8">
+    <div class="bg-gradient-to-r from-sky-400 to-blue-500 px-6 py-5 flex items-center justify-between">
+      <div>
+        <div class="text-white/80 text-sm font-bold uppercase tracking-widest">Grade 2 · A2.1 Decomposition</div>
+        <h2 class="font-display text-3xl text-white">🌱 Plant a Garden!</h2>
+      </div>
+      <button onclick="closeLesson('g2-decomp')" class="text-white text-3xl leading-none hover:scale-110 transition-transform" aria-label="Close">✕</button>
+    </div>
+    <div class="bg-sky-50 px-6 py-3 border-b border-sky-100">
+      <div class="flex items-center justify-between mb-1">
+        <span class="text-sky-600 text-sm font-bold">Your Progress</span>
+        <span id="g2d-score-label" class="text-sky-600 text-sm font-bold">0 / 6 sorted</span>
+      </div>
+      <div class="bg-sky-100 rounded-full h-4 overflow-hidden">
+        <div id="g2d-progress" class="progress-fill bg-gradient-to-r from-sky-400 to-blue-500 h-4 rounded-full" style="width:0%"></div>
+      </div>
+    </div>
+    <div class="p-6">
+      <p class="text-slate-600 text-lg mb-2">🧠 <strong>Big idea:</strong> Programmers <strong>decompose</strong> big tasks into smaller sub-tasks. Each sub-task is easier to solve!</p>
+      <p class="text-slate-500 mb-6">Growing a garden has three phases. Drag each step card into the correct phase column! 👇</p>
+
+      <!-- Three columns -->
+      <div class="grid grid-cols-3 gap-3 mb-6">
+        <div class="drop-zone rounded-2xl border-4 border-dashed border-yellow-300 bg-yellow-50 p-3" data-zone="g2d-prepare" id="g2d-zone-prepare">
+          <div class="text-center mb-2 pointer-events-none"><div class="text-3xl">🏡</div><div class="font-display text-lg text-yellow-600">Prepare</div></div>
+          <div class="flex flex-col gap-2 min-h-[60px]" id="g2d-slot-prepare"></div>
+        </div>
+        <div class="drop-zone rounded-2xl border-4 border-dashed border-green-300 bg-green-50 p-3" data-zone="g2d-grow" id="g2d-zone-grow">
+          <div class="text-center mb-2 pointer-events-none"><div class="text-3xl">🌿</div><div class="font-display text-lg text-green-600">Grow</div></div>
+          <div class="flex flex-col gap-2 min-h-[60px]" id="g2d-slot-grow"></div>
+        </div>
+        <div class="drop-zone rounded-2xl border-4 border-dashed border-orange-300 bg-orange-50 p-3" data-zone="g2d-harvest" id="g2d-zone-harvest">
+          <div class="text-center mb-2 pointer-events-none"><div class="text-3xl">🧺</div><div class="font-display text-lg text-orange-600">Harvest</div></div>
+          <div class="flex flex-col gap-2 min-h-[60px]" id="g2d-slot-harvest"></div>
+        </div>
+      </div>
+
+      <!-- Bank -->
+      <p class="text-slate-500 text-sm font-bold uppercase tracking-widest mb-3">Drag these steps 👇</p>
+      <div id="g2d-bank" class="flex flex-wrap gap-3 bg-sky-50 rounded-2xl p-4 border-2 border-sky-100 min-h-[64px]">
+        <div class="drag-item bg-white rounded-2xl px-4 py-2 shadow-md text-center border-4 border-sky-200" data-id="g2d-1" data-answer="g2d-prepare"><div class="text-2xl pointer-events-none">🪣</div><div class="font-bold text-xs text-slate-700 mt-1 pointer-events-none">Choose a pot</div></div>
+        <div class="drag-item bg-white rounded-2xl px-4 py-2 shadow-md text-center border-4 border-sky-200" data-id="g2d-2" data-answer="g2d-prepare"><div class="text-2xl pointer-events-none">🌍</div><div class="font-bold text-xs text-slate-700 mt-1 pointer-events-none">Add soil</div></div>
+        <div class="drag-item bg-white rounded-2xl px-4 py-2 shadow-md text-center border-4 border-sky-200" data-id="g2d-3" data-answer="g2d-grow"><div class="text-2xl pointer-events-none">🌱</div><div class="font-bold text-xs text-slate-700 mt-1 pointer-events-none">Plant the seed</div></div>
+        <div class="drag-item bg-white rounded-2xl px-4 py-2 shadow-md text-center border-4 border-sky-200" data-id="g2d-4" data-answer="g2d-grow"><div class="text-2xl pointer-events-none">💧</div><div class="font-bold text-xs text-slate-700 mt-1 pointer-events-none">Water daily</div></div>
+        <div class="drag-item bg-white rounded-2xl px-4 py-2 shadow-md text-center border-4 border-sky-200" data-id="g2d-5" data-answer="g2d-harvest"><div class="text-2xl pointer-events-none">✂️</div><div class="font-bold text-xs text-slate-700 mt-1 pointer-events-none">Cut the stem</div></div>
+        <div class="drag-item bg-white rounded-2xl px-4 py-2 shadow-md text-center border-4 border-sky-200" data-id="g2d-6" data-answer="g2d-harvest"><div class="text-2xl pointer-events-none">🥗</div><div class="font-bold text-xs text-slate-700 mt-1 pointer-events-none">Eat &amp; enjoy!</div></div>
+      </div>
+
+      <div id="g2d-feedback" class="mt-5 hidden rounded-2xl p-4 text-center text-lg font-bold"></div>
+      <div class="flex gap-3 mt-5 flex-wrap">
+        <button onclick="checkLesson('g2-decomp')" class="flex-1 font-display text-xl bg-gradient-to-r from-sky-400 to-blue-500 text-white rounded-2xl py-3 hover:scale-105 transition-transform shadow">✅ Check My Answers!</button>
+        <button onclick="resetLesson('g2-decomp')" class="font-display text-xl bg-slate-200 text-slate-600 rounded-2xl px-6 py-3 hover:bg-slate-300 transition-colors">🔄 Try Again</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ─────────────────────────────────────
+     G2 · A2.2 · Good or Not Good?
+───────────────────────────────────── -->
+<div id="modal-g2-impact" class="lesson-modal" role="dialog" aria-modal="true" aria-label="Good or Not Good lesson">
+  <div class="lesson-panel bg-white mt-8">
+    <div class="bg-gradient-to-r from-violet-400 to-sky-400 px-6 py-5 flex items-center justify-between">
+      <div>
+        <div class="text-white/80 text-sm font-bold uppercase tracking-widest">Grade 2 · A2.2 Technology Impacts</div>
+        <h2 class="font-display text-3xl text-white">⚖️ Good or Not Good?</h2>
+      </div>
+      <button onclick="closeLesson('g2-impact')" class="text-white text-3xl leading-none hover:scale-110 transition-transform" aria-label="Close">✕</button>
+    </div>
+    <div class="bg-violet-50 px-6 py-3 border-b border-violet-100">
+      <div class="flex items-center justify-between mb-1">
+        <span class="text-violet-600 text-sm font-bold">Your Progress</span>
+        <span id="g2i-score-label" class="text-violet-600 text-sm font-bold">0 / 6 sorted</span>
+      </div>
+      <div class="bg-violet-100 rounded-full h-4 overflow-hidden">
+        <div id="g2i-progress" class="progress-fill bg-gradient-to-r from-violet-400 to-sky-400 h-4 rounded-full" style="width:0%"></div>
+      </div>
+    </div>
+    <div class="p-6">
+      <p class="text-slate-600 text-lg mb-2">🧠 <strong>Big idea:</strong> Technology has <strong>positive</strong> effects (good things!) and <strong>negative</strong> effects (things to be careful about).</p>
+      <p class="text-slate-500 mb-6">Read each scenario and drag it to the correct side of the scale! 👇</p>
+
+      <div class="grid grid-cols-2 gap-4 mb-6">
+        <div class="drop-zone rounded-2xl border-4 border-dashed border-emerald-300 bg-emerald-50 p-4" data-zone="g2i-positive" id="g2i-zone-positive">
+          <div class="text-center mb-3 pointer-events-none"><div class="text-4xl">😊</div><div class="font-display text-xl text-emerald-600">Positive Effect</div><div class="text-emerald-500 text-xs font-bold">(Good thing!)</div></div>
+          <div class="flex flex-col gap-2 min-h-[60px]" id="g2i-slot-positive"></div>
+        </div>
+        <div class="drop-zone rounded-2xl border-4 border-dashed border-rose-300 bg-rose-50 p-4" data-zone="g2i-negative" id="g2i-zone-negative">
+          <div class="text-center mb-3 pointer-events-none"><div class="text-4xl">⚠️</div><div class="font-display text-xl text-rose-600">Negative Effect</div><div class="text-rose-500 text-xs font-bold">(Be careful!)</div></div>
+          <div class="flex flex-col gap-2 min-h-[60px]" id="g2i-slot-negative"></div>
+        </div>
+      </div>
+
+      <p class="text-slate-500 text-sm font-bold uppercase tracking-widest mb-3">Drag these cards 👇</p>
+      <div id="g2i-bank" class="flex flex-wrap gap-3 bg-violet-50 rounded-2xl p-4 border-2 border-violet-100 min-h-[64px]">
+        <div class="drag-item bg-white rounded-2xl px-3 py-2 shadow-md border-4 border-violet-200 text-sm font-bold text-slate-700" data-id="g2i-1" data-answer="g2i-positive" style="max-width:160px"><span class="pointer-events-none">🏥 Video calls let doctors help people far away</span></div>
+        <div class="drag-item bg-white rounded-2xl px-3 py-2 shadow-md border-4 border-violet-200 text-sm font-bold text-slate-700" data-id="g2i-2" data-answer="g2i-negative" style="max-width:160px"><span class="pointer-events-none">😴 Too much screen time makes it hard to sleep</span></div>
+        <div class="drag-item bg-white rounded-2xl px-3 py-2 shadow-md border-4 border-violet-200 text-sm font-bold text-slate-700" data-id="g2i-3" data-answer="g2i-positive" style="max-width:160px"><span class="pointer-events-none">📚 E-books let everyone borrow books for free</span></div>
+        <div class="drag-item bg-white rounded-2xl px-3 py-2 shadow-md border-4 border-violet-200 text-sm font-bold text-slate-700" data-id="g2i-4" data-answer="g2i-negative" style="max-width:160px"><span class="pointer-events-none">🗑️ Old phones create electronic waste</span></div>
+        <div class="drag-item bg-white rounded-2xl px-3 py-2 shadow-md border-4 border-violet-200 text-sm font-bold text-slate-700" data-id="g2i-5" data-answer="g2i-positive" style="max-width:160px"><span class="pointer-events-none">🌡️ Weather apps warn us about storms ahead</span></div>
+        <div class="drag-item bg-white rounded-2xl px-3 py-2 shadow-md border-4 border-violet-200 text-sm font-bold text-slate-700" data-id="g2i-6" data-answer="g2i-negative" style="max-width:160px"><span class="pointer-events-none">💺 Sitting too long at a computer hurts your back</span></div>
+      </div>
+
+      <div id="g2i-feedback" class="mt-5 hidden rounded-2xl p-4 text-center text-lg font-bold"></div>
+      <div class="flex gap-3 mt-5 flex-wrap">
+        <button onclick="checkLesson('g2-impact')" class="flex-1 font-display text-xl bg-gradient-to-r from-violet-400 to-sky-400 text-white rounded-2xl py-3 hover:scale-105 transition-transform shadow">✅ Check My Answers!</button>
+        <button onclick="resetLesson('g2-impact')" class="font-display text-xl bg-slate-200 text-slate-600 rounded-2xl px-6 py-3 hover:bg-slate-300 transition-colors">🔄 Try Again</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ─────────────────────────────────────
+     G3 · A2.1 · Plan a Party
+───────────────────────────────────── -->
+<div id="modal-g3-decomp" class="lesson-modal" role="dialog" aria-modal="true" aria-label="Plan a Party lesson">
+  <div class="lesson-panel bg-white mt-8">
+    <div class="bg-gradient-to-r from-emerald-500 to-teal-400 px-6 py-5 flex items-center justify-between">
+      <div>
+        <div class="text-white/80 text-sm font-bold uppercase tracking-widest">Grade 3 · A2.1 Decomposition</div>
+        <h2 class="font-display text-3xl text-white">🎂 Plan a Party!</h2>
+      </div>
+      <button onclick="closeLesson('g3-decomp')" class="text-white text-3xl leading-none hover:scale-110 transition-transform" aria-label="Close">✕</button>
+    </div>
+    <div class="bg-emerald-50 px-6 py-3 border-b border-emerald-100">
+      <div class="flex items-center justify-between mb-1">
+        <span class="text-emerald-600 text-sm font-bold">Your Progress</span>
+        <span id="g3d-score-label" class="text-emerald-600 text-sm font-bold">0 / 8 sorted</span>
+      </div>
+      <div class="bg-emerald-100 rounded-full h-4 overflow-hidden">
+        <div id="g3d-progress" class="progress-fill bg-gradient-to-r from-emerald-500 to-teal-400 h-4 rounded-full" style="width:0%"></div>
+      </div>
+    </div>
+    <div class="p-6">
+      <p class="text-slate-600 text-lg mb-2">🧠 <strong>Big idea:</strong> Programmers <strong>decompose</strong> problems into sub-problems. Each sub-problem gets its own set of steps — just like functions in code!</p>
+      <p class="text-slate-500 mb-6">A birthday party has four categories of tasks. Drag each task into the right category! 👇</p>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+        <div class="drop-zone rounded-2xl border-4 border-dashed border-pink-300 bg-pink-50 p-3" data-zone="g3d-food" id="g3d-zone-food">
+          <div class="text-center mb-2 pointer-events-none"><div class="text-2xl">🍕</div><div class="font-display text-base text-pink-600">Food</div></div>
+          <div class="flex flex-col gap-1 min-h-[50px]" id="g3d-slot-food"></div>
+        </div>
+        <div class="drop-zone rounded-2xl border-4 border-dashed border-blue-300 bg-blue-50 p-3" data-zone="g3d-decor" id="g3d-zone-decor">
+          <div class="text-center mb-2 pointer-events-none"><div class="text-2xl">🎈</div><div class="font-display text-base text-blue-600">Decorations</div></div>
+          <div class="flex flex-col gap-1 min-h-[50px]" id="g3d-slot-decor"></div>
+        </div>
+        <div class="drop-zone rounded-2xl border-4 border-dashed border-yellow-300 bg-yellow-50 p-3" data-zone="g3d-games" id="g3d-zone-games">
+          <div class="text-center mb-2 pointer-events-none"><div class="text-2xl">🎯</div><div class="font-display text-base text-yellow-600">Games</div></div>
+          <div class="flex flex-col gap-1 min-h-[50px]" id="g3d-slot-games"></div>
+        </div>
+        <div class="drop-zone rounded-2xl border-4 border-dashed border-purple-300 bg-purple-50 p-3" data-zone="g3d-invite" id="g3d-zone-invite">
+          <div class="text-center mb-2 pointer-events-none"><div class="text-2xl">✉️</div><div class="font-display text-base text-purple-600">Invites</div></div>
+          <div class="flex flex-col gap-1 min-h-[50px]" id="g3d-slot-invite"></div>
+        </div>
+      </div>
+
+      <p class="text-slate-500 text-sm font-bold uppercase tracking-widest mb-3">Drag these tasks 👇</p>
+      <div id="g3d-bank" class="flex flex-wrap gap-2 bg-emerald-50 rounded-2xl p-4 border-2 border-emerald-100 min-h-[64px]">
+        <div class="drag-item bg-white rounded-xl px-3 py-2 shadow-md border-2 border-emerald-200 text-xs font-bold text-slate-700" data-id="g3d-1" data-answer="g3d-food"><span class="pointer-events-none">🎂 Order the cake</span></div>
+        <div class="drag-item bg-white rounded-xl px-3 py-2 shadow-md border-2 border-emerald-200 text-xs font-bold text-slate-700" data-id="g3d-2" data-answer="g3d-food"><span class="pointer-events-none">🍿 Buy snacks</span></div>
+        <div class="drag-item bg-white rounded-xl px-3 py-2 shadow-md border-2 border-emerald-200 text-xs font-bold text-slate-700" data-id="g3d-3" data-answer="g3d-decor"><span class="pointer-events-none">🎈 Blow up balloons</span></div>
+        <div class="drag-item bg-white rounded-xl px-3 py-2 shadow-md border-2 border-emerald-200 text-xs font-bold text-slate-700" data-id="g3d-4" data-answer="g3d-decor"><span class="pointer-events-none">🪄 Hang streamers</span></div>
+        <div class="drag-item bg-white rounded-xl px-3 py-2 shadow-md border-2 border-emerald-200 text-xs font-bold text-slate-700" data-id="g3d-5" data-answer="g3d-games"><span class="pointer-events-none">🎯 Set up pin the tail</span></div>
+        <div class="drag-item bg-white rounded-xl px-3 py-2 shadow-md border-2 border-emerald-200 text-xs font-bold text-slate-700" data-id="g3d-6" data-answer="g3d-games"><span class="pointer-events-none">🎵 Make a playlist</span></div>
+        <div class="drag-item bg-white rounded-xl px-3 py-2 shadow-md border-2 border-emerald-200 text-xs font-bold text-slate-700" data-id="g3d-7" data-answer="g3d-invite"><span class="pointer-events-none">📝 Write the invites</span></div>
+        <div class="drag-item bg-white rounded-xl px-3 py-2 shadow-md border-2 border-emerald-200 text-xs font-bold text-slate-700" data-id="g3d-8" data-answer="g3d-invite"><span class="pointer-events-none">📬 Send invites out</span></div>
+      </div>
+
+      <div id="g3d-feedback" class="mt-5 hidden rounded-2xl p-4 text-center text-lg font-bold"></div>
+      <div class="flex gap-3 mt-5 flex-wrap">
+        <button onclick="checkLesson('g3-decomp')" class="flex-1 font-display text-xl bg-gradient-to-r from-emerald-500 to-teal-400 text-white rounded-2xl py-3 hover:scale-105 transition-transform shadow">✅ Check My Answers!</button>
+        <button onclick="resetLesson('g3-decomp')" class="font-display text-xl bg-slate-200 text-slate-600 rounded-2xl px-6 py-3 hover:bg-slate-300 transition-colors">🔄 Try Again</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ─────────────────────────────────────
+     G3 · A2.2 · Tech & Our World
+───────────────────────────────────── -->
+<div id="modal-g3-impact" class="lesson-modal" role="dialog" aria-modal="true" aria-label="Tech and Our World lesson">
+  <div class="lesson-panel bg-white mt-8">
+    <div class="bg-gradient-to-r from-lime-500 to-emerald-400 px-6 py-5 flex items-center justify-between">
+      <div>
+        <div class="text-white/80 text-sm font-bold uppercase tracking-widest">Grade 3 · A2.2 Technology Impacts</div>
+        <h2 class="font-display text-3xl text-white">🌍 Tech &amp; Our World</h2>
+      </div>
+      <button onclick="closeLesson('g3-impact')" class="text-white text-3xl leading-none hover:scale-110 transition-transform" aria-label="Close">✕</button>
+    </div>
+    <div class="bg-lime-50 px-6 py-3 border-b border-lime-100">
+      <div class="flex items-center justify-between mb-1">
+        <span class="text-lime-700 text-sm font-bold">Your Progress</span>
+        <span id="g3i-score-label" class="text-lime-700 text-sm font-bold">0 / 6 sorted</span>
+      </div>
+      <div class="bg-lime-100 rounded-full h-4 overflow-hidden">
+        <div id="g3i-progress" class="progress-fill bg-gradient-to-r from-lime-500 to-emerald-400 h-4 rounded-full" style="width:0%"></div>
+      </div>
+    </div>
+    <div class="p-6">
+      <p class="text-slate-600 text-lg mb-2">🧠 <strong>Big idea:</strong> Technology affects <strong>people</strong> (social impacts) and the <strong>environment</strong> (ecological impacts). Coders think about BOTH when they build things.</p>
+      <p class="text-slate-500 mb-6">Drag each scenario into the correct impact category. Some might make you think! 👇</p>
+
+      <div class="grid grid-cols-3 gap-3 mb-6">
+        <div class="drop-zone rounded-2xl border-4 border-dashed border-emerald-300 bg-emerald-50 p-3" data-zone="g3i-social" id="g3i-zone-social">
+          <div class="text-center mb-2 pointer-events-none"><div class="text-3xl">🤝</div><div class="font-display text-base text-emerald-700">Social Impact</div><div class="text-emerald-500 text-xs">(affects people)</div></div>
+          <div class="flex flex-col gap-2 min-h-[50px]" id="g3i-slot-social"></div>
+        </div>
+        <div class="drop-zone rounded-2xl border-4 border-dashed border-sky-300 bg-sky-50 p-3" data-zone="g3i-eco" id="g3i-zone-eco">
+          <div class="text-center mb-2 pointer-events-none"><div class="text-3xl">🌿</div><div class="font-display text-base text-sky-700">Eco Impact</div><div class="text-sky-500 text-xs">(affects the planet)</div></div>
+          <div class="flex flex-col gap-2 min-h-[50px]" id="g3i-slot-eco"></div>
+        </div>
+        <div class="drop-zone rounded-2xl border-4 border-dashed border-violet-300 bg-violet-50 p-3" data-zone="g3i-both" id="g3i-zone-both">
+          <div class="text-center mb-2 pointer-events-none"><div class="text-3xl">🔄</div><div class="font-display text-base text-violet-700">Both!</div><div class="text-violet-500 text-xs">(people + planet)</div></div>
+          <div class="flex flex-col gap-2 min-h-[50px]" id="g3i-slot-both"></div>
+        </div>
+      </div>
+
+      <p class="text-slate-500 text-sm font-bold uppercase tracking-widest mb-3">Drag these scenarios 👇</p>
+      <div id="g3i-bank" class="flex flex-wrap gap-2 bg-lime-50 rounded-2xl p-4 border-2 border-lime-100 min-h-[64px]">
+        <div class="drag-item bg-white rounded-xl px-3 py-2 shadow-md border-2 border-lime-200 text-xs font-bold text-slate-700" data-id="g3i-1" data-answer="g3i-social" style="max-width:180px"><span class="pointer-events-none">🗣️ Social media connects families living far apart</span></div>
+        <div class="drag-item bg-white rounded-xl px-3 py-2 shadow-md border-2 border-lime-200 text-xs font-bold text-slate-700" data-id="g3i-2" data-answer="g3i-eco" style="max-width:180px"><span class="pointer-events-none">🔋 Data centres use enormous amounts of electricity</span></div>
+        <div class="drag-item bg-white rounded-xl px-3 py-2 shadow-md border-2 border-lime-200 text-xs font-bold text-slate-700" data-id="g3i-3" data-answer="g3i-both" style="max-width:180px"><span class="pointer-events-none">🛒 Online shopping reduces travel but creates packaging waste</span></div>
+        <div class="drag-item bg-white rounded-xl px-3 py-2 shadow-md border-2 border-lime-200 text-xs font-bold text-slate-700" data-id="g3i-4" data-answer="g3i-social" style="max-width:180px"><span class="pointer-events-none">🎓 Free online courses let anyone learn new skills</span></div>
+        <div class="drag-item bg-white rounded-xl px-3 py-2 shadow-md border-2 border-lime-200 text-xs font-bold text-slate-700" data-id="g3i-5" data-answer="g3i-eco" style="max-width:180px"><span class="pointer-events-none">☀️ Solar-powered sensors track endangered wildlife</span></div>
+        <div class="drag-item bg-white rounded-xl px-3 py-2 shadow-md border-2 border-lime-200 text-xs font-bold text-slate-700" data-id="g3i-6" data-answer="g3i-both" style="max-width:180px"><span class="pointer-events-none">🚗 Electric cars reduce pollution but mining batteries harms land</span></div>
+      </div>
+
+      <div id="g3i-feedback" class="mt-5 hidden rounded-2xl p-4 text-center text-lg font-bold"></div>
+      <div class="flex gap-3 mt-5 flex-wrap">
+        <button onclick="checkLesson('g3-impact')" class="flex-1 font-display text-xl bg-gradient-to-r from-lime-500 to-emerald-400 text-white rounded-2xl py-3 hover:scale-105 transition-transform shadow">✅ Check My Answers!</button>
+        <button onclick="resetLesson('g3-impact')" class="font-display text-xl bg-slate-200 text-slate-600 rounded-2xl px-6 py-3 hover:bg-slate-300 transition-colors">🔄 Try Again</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════
+     JAVASCRIPT — Drag-and-Drop Engine + Lesson Logic
+══════════════════════════════════════════════════════ -->
+<script>
+/* ─────────────────────────────────────────────────────
+   LESSON CONFIGURATION
+   Each lesson declares its items and correct answers.
+───────────────────────────────────────────────────── */
+const LESSONS = {
+
+  /* G1 A2.1 — ordered sequence (slot matching) */
+  'g1-decomp': {
+    type: 'sequence',
+    bankId: 'g1d-bank',
+    slotSelector: '#g1d-slots .step-slot',
+    feedbackId: 'g1d-feedback',
+    progressId: 'g1d-progress',
+    scoreLabelId: 'g1d-score-label',
+    total: 5,
+    accent: 'from-rose-400 to-yellow-400',
+  },
+
+  /* G1 A2.2 — category sort (2 zones) */
+  'g1-impact': {
+    type: 'sort',
+    bankId: 'g1i-bank',
+    zones: ['g1i-zone-helps','g1i-zone-fun'],
+    slots: ['g1i-slot-helps','g1i-slot-fun'],
+    feedbackId: 'g1i-feedback',
+    progressId: 'g1i-progress',
+    scoreLabelId: 'g1i-score-label',
+    total: 6,
+    accent: 'from-orange-400 to-pink-400',
+  },
+
+  /* G2 A2.1 — category sort (3 zones) */
+  'g2-decomp': {
+    type: 'sort',
+    bankId: 'g2d-bank',
+    zones: ['g2d-zone-prepare','g2d-zone-grow','g2d-zone-harvest'],
+    slots: ['g2d-slot-prepare','g2d-slot-grow','g2d-slot-harvest'],
+    feedbackId: 'g2d-feedback',
+    progressId: 'g2d-progress',
+    scoreLabelId: 'g2d-score-label',
+    total: 6,
+    accent: 'from-sky-400 to-blue-500',
+  },
+
+  /* G2 A2.2 — category sort (2 zones) */
+  'g2-impact': {
+    type: 'sort',
+    bankId: 'g2i-bank',
+    zones: ['g2i-zone-positive','g2i-zone-negative'],
+    slots: ['g2i-slot-positive','g2i-slot-negative'],
+    feedbackId: 'g2i-feedback',
+    progressId: 'g2i-progress',
+    scoreLabelId: 'g2i-score-label',
+    total: 6,
+    accent: 'from-violet-400 to-sky-400',
+  },
+
+  /* G3 A2.1 — category sort (4 zones) */
+  'g3-decomp': {
+    type: 'sort',
+    bankId: 'g3d-bank',
+    zones: ['g3d-zone-food','g3d-zone-decor','g3d-zone-games','g3d-zone-invite'],
+    slots: ['g3d-slot-food','g3d-slot-decor','g3d-slot-games','g3d-slot-invite'],
+    feedbackId: 'g3d-feedback',
+    progressId: 'g3d-progress',
+    scoreLabelId: 'g3d-score-label',
+    total: 8,
+    accent: 'from-emerald-500 to-teal-400',
+  },
+
+  /* G3 A2.2 — category sort (3 zones) */
+  'g3-impact': {
+    type: 'sort',
+    bankId: 'g3i-bank',
+    zones: ['g3i-zone-social','g3i-zone-eco','g3i-zone-both'],
+    slots: ['g3i-slot-social','g3i-slot-eco','g3i-slot-both'],
+    feedbackId: 'g3i-feedback',
+    progressId: 'g3i-progress',
+    scoreLabelId: 'g3i-score-label',
+    total: 6,
+    accent: 'from-lime-500 to-emerald-400',
+  },
+};
+
+/* ─────────────────────────────────────────────────────
+   MODAL OPEN / CLOSE
+───────────────────────────────────────────────────── */
+function openLesson(id) {
+  const modal = document.getElementById('modal-' + id);
+  if (!modal) return;
+  modal.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  initDragDrop(id);
+}
+
+function closeLesson(id) {
+  const modal = document.getElementById('modal-' + id);
+  if (!modal) return;
+  modal.classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+// Close on backdrop click
+document.querySelectorAll('.lesson-modal').forEach(modal => {
+  modal.addEventListener('click', e => {
+    if (e.target === modal) {
+      modal.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+  });
+});
+
+// Close on Escape
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.lesson-modal.open').forEach(m => {
+      m.classList.remove('open');
+      document.body.style.overflow = '';
+    });
+  }
+});
+
+/* ─────────────────────────────────────────────────────
+   DRAG-AND-DROP ENGINE
+   Works for both pointer events (mouse + touch)
+───────────────────────────────────────────────────── */
+const state = {}; // per-lesson drag state
+
+function initDragDrop(lessonId) {
+  if (state[lessonId] && state[lessonId].initialized) return;
+  state[lessonId] = { initialized: true };
+
+  const cfg = LESSONS[lessonId];
+  const modal = document.getElementById('modal-' + lessonId);
+  const items = modal.querySelectorAll('.drag-item');
+
+  items.forEach(item => {
+    item.addEventListener('pointerdown', e => startDrag(e, item, lessonId));
+  });
+
+  // Drop zone hover feedback
+  const allZones = getZoneElements(lessonId);
+  allZones.forEach(zone => {
+    zone.addEventListener('dragover', e => { 
+      e.preventDefault(); 
+      zone.classList.add('drag-over'); 
+    });
+    zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+  });
+}
+
+let ghost = null;
+let dragging = null;
+let currentLessonDrag = null;
+let offsetX = 0, offsetY = 0;
+
+function startDrag(e, item, lessonId) {
+  e.preventDefault();
+  dragging = item;
+  currentLessonDrag = lessonId;
+
+  const rect = item.getBoundingClientRect();
+  const clientX = e.clientX || (e.touches && e.touches[0].clientX);
+  const clientY = e.clientY || (e.touches && e.touches[0].clientY);
+  offsetX = clientX - rect.left;
+  offsetY = clientY - rect.top;
+
+  // Create floating ghost
+  ghost = item.cloneNode(true);
+  ghost.classList.add('floating');
+  ghost.style.width = rect.width + 'px';
+  ghost.style.left = (clientX - offsetX) + 'px';
+  ghost.style.top  = (clientY - offsetY) + 'px';
+  document.body.appendChild(ghost);
+
+  item.classList.add('dragging');
+
+  document.addEventListener('pointermove', onDragMove);
+  document.addEventListener('pointerup',   onDragEnd);
+}
+
+function onDragMove(e) {
+  if (!ghost) return;
+  const clientX = e.clientX;
+  const clientY = e.clientY;
+  ghost.style.left = (clientX - offsetX) + 'px';
+  ghost.style.top  = (clientY - offsetY) + 'px';
+
+  // Highlight zone under pointer
+  ghost.style.display = 'none';
+  const under = document.elementFromPoint(clientX, clientY);
+  ghost.style.display = '';
+
+  const allZones = getZoneElements(currentLessonDrag);
+  allZones.forEach(z => z.classList.remove('drag-over'));
+  if (under) {
+    const zone = under.closest('[data-zone], .step-slot');
+    if (zone) zone.classList.add('drag-over');
+  }
+}
+
+function onDragEnd(e) {
+  document.removeEventListener('pointermove', onDragMove);
+  document.removeEventListener('pointerup',   onDragEnd);
+
+  if (!ghost || !dragging) return;
+
+  const clientX = e.clientX;
+  const clientY = e.clientY;
+
+  ghost.style.display = 'none';
+  const under = document.elementFromPoint(clientX, clientY);
+  ghost.style.display = '';
+  ghost.remove();
+  ghost = null;
+
+  dragging.classList.remove('dragging');
+
+  const allZones = getZoneElements(currentLessonDrag);
+  allZones.forEach(z => z.classList.remove('drag-over'));
+
+  // Find drop target
+  const zone = under ? under.closest('[data-zone], .step-slot') : null;
+  if (zone) {
+    dropItem(dragging, zone, currentLessonDrag);
+  }
+
+  dragging = null;
+  currentLessonDrag = null;
+}
+
+function dropItem(item, zone, lessonId) {
+  const cfg = LESSONS[lessonId];
+
+  if (cfg.type === 'sequence') {
+    // Slot-based ordering
+    const slotEl = zone.classList.contains('step-slot') ? zone : null;
+    if (!slotEl) return;
+    
+    // If slot already filled, put old item back to bank
+    const existing = slotEl.querySelector('.drag-item');
+    if (existing) {
+      document.getElementById(cfg.bankId).appendChild(existing);
+      slotEl.classList.remove('filled','correct','wrong');
+      const placeholder = slotEl.querySelector('.text-slate-300');
+      if(placeholder) placeholder.style.display = '';
+    }
+    
+    // Hide placeholder text
+    const placeholder = slotEl.querySelector('.text-slate-300');
+    if(placeholder) placeholder.style.display = 'none';
+
+    slotEl.appendChild(item);
+    slotEl.classList.add('filled');
+  } else {
+    // Sort into category zones.
+    const zoneEl = zone.closest('[data-zone]') || (zone.dataset.zone ? zone : null);
+    if (!zoneEl) return;
+    
+    const zoneDataValue = zoneEl.dataset.zone; 
+    const slotId = zoneDataValue.replace('zone-', 'slot-');
+    const slotContainer = document.getElementById(slotId);
+    
+    if (!slotContainer) return;
+    slotContainer.appendChild(item);
+    zoneEl.classList.add('filled');
+  }
+
+  // Clear verification styles dynamically when dropped back into any zone or container
+  item.classList.remove('border-emerald-500', 'border-rose-500');
+  item.classList.add('border-slate-200');
+
+  // Play micro pop animation
+  item.style.animation = 'none';
+  item.offsetHeight;
+  item.style.animation = 'pop 0.35s cubic-bezier(0.34,1.56,0.64,1) forwards';
+}
+
+function getZoneElements(lessonId) {
+  const cfg = LESSONS[lessonId];
+  const modal = document.getElementById('modal-' + lessonId);
+  if (!modal) return [];
+  if (cfg.type === 'sequence') {
+    return Array.from(modal.querySelectorAll('.step-slot'));
+  } else {
+    return cfg.zones.map(id => document.getElementById(id)).filter(Boolean);
+  }
+}
+
+/* ─────────────────────────────────────────────────────
+   CHECK ANSWERS
+───────────────────────────────────────────────────── */
+function checkLesson(lessonId) {
+  const cfg = LESSONS[lessonId];
+  const modal = document.getElementById('modal-' + lessonId);
+  let correct = 0;
+
+  if (cfg.type === 'sequence') {
+    const slots = modal.querySelectorAll('.step-slot');
+    slots.forEach(slot => {
+      const placed = slot.querySelector('.drag-item');
+      if (!placed) return;
+      const isCorrect = placed.dataset.id === slot.dataset.answer;
+      slot.classList.remove('correct','wrong','filled');
+      slot.classList.add(isCorrect ? 'correct' : 'wrong');
+      if (isCorrect) correct++;
+    });
+  } else {
+    // Sort type — check items inside each specific matching slot container
+    const allItems = modal.querySelectorAll('.drag-item');
+    allItems.forEach(item => {
+      const expectedZone = item.dataset.answer; 
+      const slotId = expectedZone.replace('zone-', 'slot-');
+      const slotContainer = document.getElementById(slotId);
+      
+      const inSlot = slotContainer && slotContainer.contains(item);
+      if (inSlot) {
+        correct++;
+        // Use friendly border colors instead of sharp outlines
+        item.classList.remove('border-orange-200', 'border-sky-200', 'border-violet-200', 'border-emerald-200', 'border-lime-200', 'border-rose-500');
+        item.classList.add('border-emerald-500');
+      } else {
+        item.classList.remove('border-orange-200', 'border-sky-200', 'border-violet-200', 'border-emerald-200', 'border-lime-200', 'border-emerald-500');
+        item.classList.add('border-rose-500');
+      }
+    });
+  }
+
+  // Update progress bar
+  const pct = Math.round((correct / cfg.total) * 100);
+  document.getElementById(cfg.progressId).style.width = pct + '%';
+  document.getElementById(cfg.scoreLabelId).textContent = correct + ' / ' + cfg.total + ' correct';
+
+  // Feedback message
+  const fb = document.getElementById(cfg.feedbackId);
+  fb.classList.remove('hidden');
+  if (correct === cfg.total) {
+    fb.className = 'mt-5 rounded-2xl p-4 text-center text-lg font-bold bg-emerald-100 text-emerald-700 border-2 border-emerald-300';
+    fb.innerHTML = '🎉 Amazing! You got them ALL right! You\'re a Super Coder! ⭐';
+    spawnConfetti(fb);
+  } else if (correct >= Math.ceil(cfg.total / 2)) {
+    fb.className = 'mt-5 rounded-2xl p-4 text-center text-lg font-bold bg-yellow-100 text-yellow-700 border-2 border-yellow-300';
+    fb.innerHTML = `😊 Great try! You got <strong>${correct} out of ${cfg.total}</strong>. Try moving the red ones!`;
+  } else {
+    fb.className = 'mt-5 rounded-2xl p-4 text-center text-lg font-bold bg-rose-100 text-rose-700 border-2 border-rose-300';
+    fb.innerHTML = `🤔 Keep going! You got <strong>${correct} out of ${cfg.total}</strong>. Try again — you can do it!`;
+  }
+}
+
+/* ─────────────────────────────────────────────────────
+   RESET LESSON
+───────────────────────────────────────────────────── */
+function resetLesson(lessonId) {
+  const cfg = LESSONS[lessonId];
+  const modal = document.getElementById('modal-' + lessonId);
+  const bank = document.getElementById(cfg.bankId);
+
+  // Restore the original playful tier-borders based on curriculum grade profile
+  let defaultBorderClass = 'border-orange-200';
+  if (lessonId.startsWith('g2-decomp')) defaultBorderClass = 'border-sky-200';
+  if (lessonId.startsWith('g2-imp')) defaultBorderClass = 'border-violet-200';
+  if (lessonId.startsWith('g3-dec')) defaultBorderClass = 'border-emerald-200';
+  if (lessonId.startsWith('g3-imp')) defaultBorderClass = 'border-lime-200';
+
+  if (cfg.type === 'sequence') {
+    modal.querySelectorAll('.step-slot').forEach(slot => {
+      const item = slot.querySelector('.drag-item');
+      if (item) {
+        item.classList.remove('border-emerald-500', 'border-rose-500');
+        item.classList.add('border-rose-300');
+        item.style.animation = '';
+        bank.appendChild(item);
+      }
+      slot.classList.remove('correct','wrong','filled');
+      const ph = slot.querySelector('.text-slate-300');
+      if(ph) ph.style.display = '';
+    });
+  } else {
+    cfg.zones.forEach(zoneId => {
+      const slotId = zoneId.replace('zone-','slot-');
+      const slotEl = document.getElementById(slotId);
+      if (!slotEl) return;
+      slotEl.querySelectorAll('.drag-item').forEach(item => {
+        item.classList.remove('border-emerald-500', 'border-rose-500');
+        item.classList.add(defaultBorderClass);
+        item.style.animation = '';
+        bank.appendChild(item);
+      });
+      document.getElementById(zoneId).classList.remove('correct','wrong','filled');
+    });
+  }
+
+  // Reset progress labels
+  document.getElementById(cfg.progressId).style.width = '0%';
+  document.getElementById(cfg.scoreLabelId).textContent = '0 / ' + cfg.total + ' sorted';
+  if(cfg.type === 'sequence') {
+     document.getElementById(cfg.scoreLabelId).textContent = '0 / ' + cfg.total + ' correct';
+  }
+  
+  const fb = document.getElementById(cfg.feedbackId);
+  fb.classList.add('hidden');
+  fb.innerHTML = '';
+
+  // Re-shuffle bank children randomly
+  const items = Array.from(bank.children);
+  items.sort(() => Math.random() - 0.5);
+  items.forEach(i => bank.appendChild(i));
+}
+
+/* ─────────────────────────────────────────────────────
+   CONFETTI BURST (CSS-only, no canvas)
+───────────────────────────────────────────────────── */
+function spawnConfetti(parent) {
+  const colors = ['#fb7185','#fbbf24','#34d399','#38bdf8','#a78bfa','#f97316'];
+  parent.style.position = 'relative';
+  parent.style.overflow = 'hidden';
+  for (let i = 0; i < 24; i++) {
+    const bit = document.createElement('div');
+    bit.className = 'confetti-bit';
+    bit.style.left = Math.random() * 100 + '%';
+    bit.style.top  = '-10px';
+    bit.style.background = colors[Math.floor(Math.random() * colors.length)];
+    bit.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+    bit.style.width  = (6 + Math.random() * 6) + 'px';
+    bit.style.height = (6 + Math.random() * 6) + 'px';
+    bit.style.animationDelay = (Math.random() * 0.4) + 's';
+    bit.style.animationDuration = (0.8 + Math.random() * 0.5) + 's';
+    parent.appendChild(bit);
+    setTimeout(() => bit.remove(), 1500);
+  }
+}
+</script>
+
+</body>
+</html>
